@@ -15,8 +15,6 @@ import {
   Sun,
   Moon,
   LogOut,
-  Shield,
-  Crown,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useState } from "react";
@@ -140,29 +138,6 @@ const Layout = () => {
     },
   ];
 
-  const masterNavigation: NavigationItem[] = [
-    {
-      name: "Admin Usuarios",
-      href: "/admin/users",
-      icon: Users,
-      permissionKey: "users.list",
-      requiresMaster: true,
-    },
-    {
-      name: "Roles & Permissoes",
-      href: "/admin/roles",
-      icon: Shield,
-      permissionKey: "roles.list",
-      requiresMaster: true,
-    },
-    {
-      name: "Tenant",
-      href: "/admin/tenant",
-      icon: Crown,
-      permissionKey: "tenant.manage",
-      requiresMaster: true,
-    },
-  ];
   const shouldDisplayItem = (item: NavigationItem) => {
     const featureAllowed = item.feature ? canAccess(item.feature) : true;
     const permissionAllowed = item.permissionKey ? hasPermission(item.permissionKey) || isMaster : true;
@@ -171,9 +146,7 @@ const Layout = () => {
   };
 
   const primaryItems = navigation.filter(shouldDisplayItem);
-  const secondaryItems = [...secondaryNavigation, ...(isMaster ? masterNavigation : [])].filter(
-    shouldDisplayItem
-  );
+  const secondaryItems = secondaryNavigation.filter(shouldDisplayItem);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-slate-950 dark:text-slate-100">

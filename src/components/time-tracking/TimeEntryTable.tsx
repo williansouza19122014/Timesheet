@@ -1,178 +1,214 @@
-import React, { useState } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
+import ProjectAllocation from "./ProjectAllocation";
 import type { Client } from "@/types/clients";
-import type { Project } from "@/types/projects";
-import type { ProjectAllocationFormData } from "@/hooks/useTimeEntries";
+import type {
+  ProjectAllocationFormData,
+  TimeEntryAllocationState,
+  TimeEntryMap,
+  TimeEntryState,
+} from "@/hooks/useTimeEntries";
+import { toDateKey } from "@/utils/date";
 
 interface TimeEntryTableProps {
+  days: Date[];
+  entries: TimeEntryMap;
+  expandedDay: number | null;
+  onToggleExpand: (index: number) => void;
+  diasSemana: string[];
+  formatDate: (date: Date) => string;
   clients: Client[];
-  date: Date;
-  totalHours: string;
-  allocatedHours: string;
-  allocations: {
-    id: string;
-    projectId: string;
-    projectName: string;
-    hoursLabel: string;
-  }[];
-  onAddProject: (allocation: ProjectAllocationFormData) => void | Promise<void>;
+  onAllocateProject: (date: Date, allocation: ProjectAllocationFormData) => Promise<void> | void;
 }
 
-interface FormData {
-  projectId: string;
-  hours: string;
-}
+const EMPTY_DAY_ENTRY: TimeEntryState = {
+  entrada1: "",
+  saida1: "",
+  entrada2: "",
+  saida2: "",
+  entrada3: "",
+  saida3: "",
+  totalHoras: "00:00",
+  allocations: [],
+};
 
-const TimeEntryTable: React.FC<TimeEntryTableProps> = ({
+const formatDecimalHours = (value: number) => {
+  if (!value || Number.isNaN(value)) {
+    return "00:00";
+  }
+  const totalMinutes = Math.round(value * 60);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = Math.max(totalMinutes - hours * 60, 0);
+  return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}`;
+};
+
+const buildAllocationSummary = (allocations: TimeEntryAllocationState[]) =>
+  allocations.map((allocation) => ({
+    id: allocation.id,
+    projectId: allocation.projectId,
+    projectName: allocation.projectName,
+    hoursLabel: formatDecimalHours(allocation.hours),
+  }));
+
+const getRowTone = (date: Date, entry: TimeEntryState) => {
+  const base = "transition-colors hover:bg-slate-100/60 dark:hover:bg-slate-800/70";
+  const isWeekend = date.getDay() === 0 || date.getDay() === 6;
+
+  if (isWeekend) {
+    return `${base} bg-slate-50 dark:bg-slate-800/40`;
+  }
+
+  const [hours = 0, minutes = 0] = (entry.totalHoras || "00:00").split(":").map(Number);
+  const totalWorkMinutes = hours * 60 + minutes;
+  const allocatedMinutes =
+    entry.allocations.reduce((sum, allocation) => sum + Math.round(allocation.hours * 60), 0) ?? 0;
+
+  if (totalWorkMinutes === 0) {
+    return base;
+  }
+
+  if (allocatedMinutes >= totalWorkMinutes) {
+    return `${base} bg-emerald-500/10 dark:bg-emerald-500/15`;
+  }
+
+  return `${base} bg-rose-500/10 dark:bg-rose-500/15`;
+};
+
+const formatTimeForDisplay = (value?: string) => {
+  if (!value) {
+    return { display: "--:--", period: "" };
+  }
+
+  const [rawHours, rawMinutes] = value.split(":").map(Number);
+  if (Number.isNaN(rawHours) || Number.isNaN(rawMinutes)) {
+    return { display: value, period: "" };
+  }
+
+  const period = rawHours >= 12 ? "PM" : "AM";
+  const hours12 = rawHours % 12 === 0 ? 12 : rawHours % 12;
+  const display = `${hours12.toString().padStart(2, "0")}:${rawMinutes
+    .toString()
+    .padStart(2, "0")}`;
+  return { display, period };
+};
+
+const TimeEntryTable = ({
+  days,
+  entries,
+  expandedDay,
+  onToggleExpand,
+  diasSemana,
+  formatDate,
   clients,
-  date,
-  totalHours,
-  allocatedHours,
-  allocations,
-  onAddProject,
-}) => {
-  const [formData, setFormData] = useState<FormData>({
-    projectId: "",
-    hours: "",
-  });
-  const [error, setError] = useState<string>("");
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
-
-    const hours = parseFloat(formData.hours);
-
-    // Validações
-    if (!formData.projectId) {
-      setError("Selecione um cliente");
-      return;
-    }
-
-    if (isNaN(hours) || hours <= 0 || hours > 24) {
-      setError("Horas inválidas");
-      return;
-    }
-
-    const selectedClient = clients.find((c) => c.id === formData.projectId);
-
-    try {
-      await onAddProject({
-        projectId: formData.projectId,
-        hours: hours,
-        projectName: selectedClient?.name ?? "Projeto sem nome",
-      });
-
-      // Limpa o formulário após sucesso
-      setFormData({ projectId: "", hours: "" });
-    } catch (error) {
-      setError("Erro ao adicionar alocação");
-    }
-  };
-
+  onAllocateProject,
+}: TimeEntryTableProps) => {
   return (
-    <div className="space-y-4">
-      <div className="flex justify-between items-center border-b pb-2">
-        <div>
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-            Alocação de Horas — {date.toLocaleDateString("pt-BR")}
-          </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Total trabalhado: {totalHours} | Alocado: {allocatedHours}
-          </p>
-        </div>
-      </div>
+    <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="overflow-x-auto">
+        <table className="w-full table-fixed text-slate-700 dark:text-slate-200">
+          <thead>
+            <tr className="border-b bg-slate-50/80 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400">
+              <th className="w-[180px] py-3 px-4 text-left">Dia</th>
+              <th className="w-[110px] py-3 px-2 text-center">Entrada 1</th>
+              <th className="w-[110px] py-3 px-2 text-center">Saida 1</th>
+              <th className="w-[110px] py-3 px-2 text-center">Entrada 2</th>
+              <th className="w-[110px] py-3 px-2 text-center">Saida 2</th>
+              <th className="w-[110px] py-3 px-2 text-center">Entrada 3</th>
+              <th className="w-[110px] py-3 px-2 text-center">Saida 3</th>
+              <th className="w-[120px] py-3 px-4 text-center">Total</th>
+              <th className="w-10" />
+            </tr>
+          </thead>
+          <tbody className="text-sm">
+            {days.flatMap((date, index) => {
+              const dateKey = toDateKey(date);
+              const entry = entries[dateKey] ?? EMPTY_DAY_ENTRY;
+              const allocationSummary = buildAllocationSummary(entry.allocations);
+              const totalAllocated = entry.allocations.reduce(
+                (acc, allocation) => acc + allocation.hours,
+                0
+              );
+              const allocatedHoursLabel = formatDecimalHours(totalAllocated);
 
-      {/* Lista de alocações */}
-      {allocations.length > 0 ? (
-        <ul className="text-sm space-y-1">
-          {allocations.map((allocation) => (
-            <li
-              key={allocation.id}
-              className="flex justify-between border-b pb-1 dark:border-slate-700"
-            >
-              <span>
-                {allocation.projectName} — {allocation.hoursLabel}
-              </span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-sm text-slate-500 italic">
-          Nenhuma alocação cadastrada para este dia.
-        </p>
-      )}
+              const timeFields: Array<
+                "entrada1" | "saida1" | "entrada2" | "saida2" | "entrada3" | "saida3"
+              > = ["entrada1", "saida1", "entrada2", "saida2", "entrada3", "saida3"];
 
-      {/* Formulário de nova alocação */}
-      <div className="mt-4">
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="flex gap-2">
-            <select
-              value={formData.projectId}
-              onChange={(e) =>
-                setFormData((prev) => ({ ...prev, projectId: e.target.value }))
+              const rows = [
+                <tr key={`${dateKey}-main`} className={getRowTone(date, entry)}>
+                  <td className="py-2 px-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        {diasSemana[date.getDay()]}
+                      </span>
+                      <span className="text-xs font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                        {formatDate(date)}
+                      </span>
+                    </div>
+                  </td>
+                  {timeFields.map((field) => {
+                    const formatted = formatTimeForDisplay(entry[field]);
+                    return (
+                      <td key={`${dateKey}-${field}`} className="py-2 px-2 text-center">
+                        <div className="inline-flex items-baseline gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm font-medium text-slate-700 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+                          <span>{formatted.display}</span>
+                          {formatted.period ? (
+                            <span className="text-[11px] uppercase text-slate-400 dark:text-slate-500">
+                              {formatted.period}
+                            </span>
+                          ) : null}
+                        </div>
+                      </td>
+                    );
+                  })}
+                  <td className="py-2 px-4 text-center">
+                    <div className="inline-flex flex-col items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-1 text-sm font-semibold text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+                      <span>{entry.totalHoras || "--:--"}</span>
+                      <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        {allocatedHoursLabel}
+                      </span>
+                    </div>
+                  </td>
+                  <td className="py-2 px-2 text-center">
+                    <button
+                      type="button"
+                      onClick={() => onToggleExpand(index)}
+                      className="rounded-lg border border-transparent p-2 transition-colors hover:border-slate-200 hover:bg-slate-100 dark:hover:border-slate-700 dark:hover:bg-slate-800"
+                      aria-label={expandedDay === index ? "Ocultar detalhes" : "Ver detalhes"}
+                    >
+                      {expandedDay === index ? (
+                        <ChevronUp className="h-4 w-4" />
+                      ) : (
+                        <ChevronDown className="h-4 w-4" />
+                      )}
+                    </button>
+                  </td>
+                </tr>,
+              ];
+
+              if (expandedDay === index) {
+                rows.push(
+                  <tr key={`${dateKey}-details`} className="bg-slate-50/70 dark:bg-slate-900/60">
+                    <td colSpan={9} className="py-5 px-6">
+                      <ProjectAllocation
+                        clients={clients}
+                        date={date}
+                        onAddProject={(allocation) => onAllocateProject(date, allocation)}
+                        totalHours={entry.totalHoras || "00:00"}
+                        allocatedHours={allocatedHoursLabel}
+                        allocations={allocationSummary}
+                      />
+                    </td>
+                  </tr>
+                );
               }
-              className="flex-1 rounded border p-2 dark:bg-slate-800 dark:border-slate-700"
-            >
-              <option value="">Selecione um cliente</option>
-              {clients.map((client) => (
-                <option key={client.id} value={client.id}>
-                  {client.name}
-                </option>
-              ))}
-            </select>
 
-            <input
-              type="number"
-              value={formData.hours}
-              onChange={(e) =>
-                setFormData((prev) => ({ ...prev, hours: e.target.value }))
-              }
-              step="0.25"
-              min="0"
-              max="24"
-              placeholder="Horas"
-              className="w-24 rounded border p-2 text-center dark:bg-slate-800 dark:border-slate-700"
-            />
-
-            <button
-              type="submit"
-              className="rounded bg-emerald-600 px-4 py-2 text-sm text-white hover:bg-emerald-700 disabled:opacity-50"
-              disabled={!formData.projectId || !formData.hours}
-            >
-              Adicionar
-            </button>
-          </div>
-
-          {error && (
-            <p className="text-sm text-red-500 mt-2">
-              {error}
-            </p>
-          )}
-        </form>
+              return rows;
+            })}
+          </tbody>
+        </table>
       </div>
     </div>
   );
 };
 
 export default TimeEntryTable;
-
-export interface Project {
-  id: string;
-  name: string;
-  clientId: string;
-  startDate: string;
-  endDate?: string;
-  status: 'active' | 'inactive' | 'completed';
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface ProjectAllocationFormData {
-  projectId: string;
-  hours: number;
-  projectName: string;
-}
-
-export const useTimeEntries = () => {
-  // Implementação do hook
-};

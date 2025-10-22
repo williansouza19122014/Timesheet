@@ -9,7 +9,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { WorkShiftSection } from "./WorkShiftSection";
-import InputMask from "react-input-mask";
 
 interface WorkInfoSectionProps {
   formData: {

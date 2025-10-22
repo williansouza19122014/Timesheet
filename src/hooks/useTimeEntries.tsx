@@ -8,6 +8,7 @@ import {
   updateTimeEntry,
   type TimeEntryApi,
 } from "@/lib/time-entries-api";
+import { toDateKey } from "@/utils/date";
 
 export interface TimeEntryAllocationState {
   id: string;
@@ -118,8 +119,8 @@ export const useTimeEntries = (selectedMonth: Date) => {
         });
 
         const mappedEntries = data.reduce<TimeEntryMap>((acc, entry) => {
-          const isoDate = entry.date.split("T")[0];
-          acc[isoDate] = mapTimeEntry(entry);
+          const dateKey = toDateKey(new Date(entry.date));
+          acc[dateKey] = mapTimeEntry(entry);
           return acc;
         }, {});
 
@@ -148,7 +149,7 @@ export const useTimeEntries = (selectedMonth: Date) => {
     }
 
     const now = new Date();
-    const today = now.toISOString().split("T")[0];
+    const today = toDateKey(now);
 
     if (lastRecordTime && now.getTime() - lastRecordTime.getTime() < 5 * 60 * 1000) {
       toast({
@@ -254,7 +255,7 @@ export const useTimeEntries = (selectedMonth: Date) => {
         return;
       }
 
-      const dateKey = date.toISOString().split("T")[0];
+      const dateKey = toDateKey(date);
       const currentEntry = entries[dateKey];
 
       const totalEntryMinutes = parseHourStringToMinutes(currentEntry?.totalHoras);
