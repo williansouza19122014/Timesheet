@@ -149,9 +149,14 @@ const UserForm = ({ onClose, editingUser, onSuccess }: UserFormProps) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="w-full max-w-lg rounded-lg bg-white p-6">
-        <h2 className="mb-4 text-2xl font-bold">{editingUser ? "Editar Usuario" : "Novo Usuario"}</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm">
+      <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white/95 p-6 shadow-xl shadow-slate-900/10 dark:border-slate-800 dark:bg-slate-900/80 dark:shadow-black/40">
+        <h2 className="mb-2 text-2xl font-semibold text-slate-900 dark:text-slate-100">
+          {editingUser ? "Editar Usuario" : "Novo Usuario"}
+        </h2>
+        <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">
+          Preencha os campos obrigatorios para concluir o cadastro.
+        </p>
         <form onSubmit={handleSubmit} className="space-y-4">
           <UserFormFields user={user} roles={roleOptions} onChange={handleFieldChange} />
           <UserFormActions isEditing={Boolean(editingUser)} onCancel={onClose} />

@@ -86,7 +86,7 @@ const Settings = () => {
           <TabsTrigger value="roles">Roles &amp; permissões</TabsTrigger>
           <TabsTrigger value="holidays">Feriados</TabsTrigger>
           <TabsTrigger value="tenant">Tenant</TabsTrigger>
-          <TabsTrigger value="admins">Usuários master</TabsTrigger>
+          <TabsTrigger value="admins">Cadastro de Usuarios</TabsTrigger>
         </TabsList>
 
         <TabsContent value="general">

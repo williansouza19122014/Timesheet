@@ -1,8 +1,5 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import InputMask from "react-input-mask";
 
 interface PersonalInfoSectionProps {
   formData: {
@@ -15,10 +12,41 @@ interface PersonalInfoSectionProps {
   handleInputChange: (field: string, value: string) => void;
 }
 
+const formatCpf = (value: string) => {
+  const digits = value.replace(/\D/g, "").slice(0, 11);
+  const part1 = digits.slice(0, 3);
+  const part2 = digits.slice(3, 6);
+  const part3 = digits.slice(6, 9);
+  const part4 = digits.slice(9, 11);
+
+  let formatted = part1;
+  if (part2) formatted = `${formatted}.${part2}`;
+  if (part3) formatted = `${formatted}.${part3}`;
+  if (part4) formatted = `${formatted}-${part4}`;
+  return formatted;
+};
+
+const formatPhone = (value: string) => {
+  const digits = value.replace(/\D/g, "").slice(0, 11);
+  const ddd = digits.slice(0, 2);
+  const prefix = digits.slice(2, 7);
+  const suffix = digits.slice(7, 11);
+
+  if (!ddd) return digits;
+  if (!prefix) return `(${ddd}`;
+  if (!suffix) return `(${ddd}) ${prefix}`;
+  return `(${ddd}) ${prefix}-${suffix}`;
+};
+
 export const PersonalInfoSection = ({
   formData,
   handleInputChange,
 }: PersonalInfoSectionProps) => {
+  const handleFormattedChange = (field: "cpf" | "phone", value: string) => {
+    const formattedValue = field === "cpf" ? formatCpf(value) : formatPhone(value);
+    handleInputChange(field, formattedValue);
+  };
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div className="space-y-2">
@@ -33,20 +61,14 @@ export const PersonalInfoSection = ({
 
       <div className="space-y-2">
         <Label htmlFor="cpf">CPF *</Label>
-        <InputMask
-          mask="999.999.999-99"
-          value={formData.cpf}
-          onChange={(e) => handleInputChange('cpf', e.target.value)}
-        >
-          {(inputProps: any) => (
-            <Input
-              {...inputProps}
-              id="cpf"
-              placeholder="000.000.000-00"
-              required
-            />
-          )}
-        </InputMask>
+        <Input
+          id="cpf"
+          value={formatCpf(formData.cpf)}
+          onChange={(e) => handleFormattedChange("cpf", e.target.value)}
+          placeholder="000.000.000-00"
+          inputMode="numeric"
+          required
+        />
       </div>
 
       <div className="space-y-2">
@@ -73,20 +95,14 @@ export const PersonalInfoSection = ({
 
       <div className="space-y-2">
         <Label htmlFor="phone">Telefone *</Label>
-        <InputMask
-          mask="(99) 99999-9999"
-          value={formData.phone}
-          onChange={(e) => handleInputChange('phone', e.target.value)}
-        >
-          {(inputProps: any) => (
-            <Input
-              {...inputProps}
-              id="phone"
-              placeholder="(00) 00000-0000"
-              required
-            />
-          )}
-        </InputMask>
+        <Input
+          id="phone"
+          value={formatPhone(formData.phone)}
+          onChange={(e) => handleFormattedChange("phone", e.target.value)}
+          placeholder="(00) 00000-0000"
+          inputMode="tel"
+          required
+        />
       </div>
     </div>
   );
