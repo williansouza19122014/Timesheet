@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronUp, Pencil, Plus } from "lucide-react";
 import { Client, Project } from "@/types/clients";
+import { formatDateDisplay } from "@/utils/date";
 import ProjectCard from "./ProjectCard";
 import ProjectForm from "./ProjectForm";
 
@@ -56,9 +57,9 @@ const ClientCard = ({
                 {!client.endDate ? "Ativo" : "Inativo"}
               </span>
               <span className="hidden h-1 w-1 rounded-full bg-slate-300 sm:inline-block" />
-              <span>Início: {new Date(client.startDate).toLocaleDateString()}</span>
+              <span>Início: {formatDateDisplay(client.startDate)}</span>
               <span className="hidden h-1 w-1 rounded-full bg-slate-300 sm:inline-block" />
-              <span>Fim: {client.endDate ? new Date(client.endDate).toLocaleDateString() : "Em aberto"}</span>
+              <span>Fim: {client.endDate ? formatDateDisplay(client.endDate) : "Em aberto"}</span>
               {client.projects.length > 0 && (
                 <>
                   <span className="hidden h-1 w-1 rounded-full bg-slate-300 sm:inline-block" />
@@ -156,3 +157,4 @@ const ClientCard = ({
 };
 
 export default ClientCard;
+

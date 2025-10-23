@@ -159,7 +159,7 @@ const HolidayFormDialog = ({
               id="holiday-name"
               value={formState.name}
               onChange={(event) => handleChange("name", event.target.value)}
-              placeholder="Ex: Independência do Brasil"
+              placeholder="Ex: IndependÃªncia do Brasil"
               disabled={isSubmitting}
             />
             {errors.name && <p className="text-xs text-rose-500">{errors.name}</p>}
@@ -183,7 +183,7 @@ const HolidayFormDialog = ({
                 Feriado recorrente
               </span>
               <span className="text-xs text-slate-500 dark:text-slate-400">
-                Mantém o feriado ativo para os próximos anos.
+                MantÃ©m o feriado ativo para os prÃ³ximos anos.
               </span>
             </div>
             <Switch
@@ -236,7 +236,7 @@ const HolidaySettings = () => {
         console.error("Erro ao carregar feriados", error);
         toast({
           variant: "destructive",
-          title: "Não foi possível carregar os feriados",
+          title: "NÃ£o foi possÃ­vel carregar os feriados",
           description: "Tente novamente em instantes.",
         });
       } finally {
@@ -282,8 +282,8 @@ const HolidaySettings = () => {
       console.error("Erro ao salvar feriado", error);
       toast({
         variant: "destructive",
-        title: "Não foi possível salvar o feriado",
-        description: "Revise as informações e tente novamente.",
+        title: "NÃ£o foi possÃ­vel salvar o feriado",
+        description: "Revise as informaÃ§Ãµes e tente novamente.",
       });
     } finally {
       setIsSubmitting(false);
@@ -301,7 +301,7 @@ const HolidaySettings = () => {
       console.error("Erro ao remover feriado", error);
       toast({
         variant: "destructive",
-        title: "Não foi possível remover",
+        title: "NÃ£o foi possÃ­vel remover",
         description: "Tente novamente em instantes.",
       });
     } finally {
@@ -322,7 +322,7 @@ const HolidaySettings = () => {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="space-y-1">
             <Label className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
-              Ano de referência
+              Ano de referÃªncia
             </Label>
             <Select value={String(year)} onValueChange={(value) => setYear(Number(value))}>
               <SelectTrigger className="w-full sm:w-[120px]">
@@ -348,9 +348,9 @@ const HolidaySettings = () => {
           <TableHeader className="bg-slate-50 dark:bg-slate-900/60">
             <TableRow>
               <TableHead className="w-[140px]">Data</TableHead>
-              <TableHead>Descrição</TableHead>
+              <TableHead>DescriÃ§Ã£o</TableHead>
               <TableHead className="w-[160px] text-center">Recorrente</TableHead>
-              <TableHead className="w-[120px] text-right">Ações</TableHead>
+              <TableHead className="w-[120px] text-right">AÃ§Ãµes</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -379,7 +379,7 @@ const HolidaySettings = () => {
                         Recorrente
                       </Badge>
                     ) : (
-                      <Badge variant="secondary">Único</Badge>
+                      <Badge variant="secondary">Ãšnico</Badge>
                     )}
                   </TableCell>
                   <TableCell className="text-right">
@@ -429,9 +429,9 @@ const HolidaySettings = () => {
       <AlertDialog open={Boolean(deletingHoliday)} onOpenChange={(open) => !open && setDeletingHoliday(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
+            <AlertDialogTitle>Confirmar exclusÃ£o</AlertDialogTitle>
             <AlertDialogDescription>
-              Essa ação remove o feriado selecionado. Deseja continuar?
+              Essa aÃ§Ã£o remove o feriado selecionado. Deseja continuar?
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

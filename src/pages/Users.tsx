@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pencil, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { formatDateDisplay } from "@/utils/date";
 import {
   Table,
   TableBody,
@@ -29,14 +30,7 @@ const readUsersFromStorage = (): SystemUser[] => {
   }
 };
 
-const formatDate = (value?: string) => {
-  if (!value) return "-";
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) {
-    return "-";
-  }
-  return parsed.toLocaleDateString("pt-BR");
-};
+const formatDate = (value?: string) => formatDateDisplay(value ?? "", "-");
 
 const Users = () => {
   const [users, setUsers] = useState<SystemUser[]>([]);
@@ -194,3 +188,6 @@ const Users = () => {
 };
 
 export default Users;
+
+
+

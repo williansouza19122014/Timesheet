@@ -9,6 +9,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { formatDateDisplay } from "@/utils/date";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -52,13 +53,13 @@ const FIELD_OPTIONS = [
   { id: "position", label: "Cargo" },
   { id: "department", label: "Departamento" },
   { id: "accessRole", label: "Perfil de acesso" },
-  { id: "hire_date", label: "Data de admissao" },
+  { id: "hire_date", label: "Data de admissão" },
   { id: "status", label: "Status" },
   { id: "cpf", label: "CPF" },
   { id: "birth_date", label: "Data de nascimento" },
   { id: "contract_type", label: "Tipo de contrato" },
-  { id: "work_start_time", label: "Horario de entrada" },
-  { id: "work_end_time", label: "Horario de saida" },
+  { id: "work_start_time", label: "Horário de entrada" },
+  { id: "work_end_time", label: "Horário de saída" },
   { id: "selectedClients", label: "Cliente" },
   { id: "selectedProjects", label: "Projeto" },
 ] as const;
@@ -146,7 +147,7 @@ export function ReportDialog({ employees }: ReportDialogProps) {
         if (field in employee) {
           const value = employee[field as keyof Employee];
           if (field === "hire_date" || field === "birth_date") {
-            return value ? new Date(value as string).toLocaleDateString() : "";
+            return formatDateDisplay(value as string, "");
           }
           return value ?? "";
         }
@@ -177,7 +178,7 @@ export function ReportDialog({ employees }: ReportDialogProps) {
           className="border-slate-200 bg-white text-slate-700 hover:border-[#7355F6] hover:bg-[#7355F6]/10 hover:text-[#5533d6] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-[#8b5cf6] dark:hover:bg-[#8b5cf6]/15 dark:hover:text-white"
         >
           <Download className="mr-2 h-4 w-4" />
-          Gerar relatorio
+          Gerar relatório
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-2xl rounded-2xl border border-slate-200 bg-white/95 text-slate-900 shadow-xl dark:border-slate-800 dark:bg-slate-950/95 dark:text-slate-100">
@@ -250,3 +251,4 @@ export function ReportDialog({ employees }: ReportDialogProps) {
     </Dialog>
   );
 }
+

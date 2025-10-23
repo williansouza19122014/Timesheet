@@ -11,9 +11,12 @@ import { Role, useAccessControl } from "@/context/access-control-context";
 import {
   type AuthUser,
   type AuthRole,
+  type AuthResponse,
   fetchProfile,
   login as loginRequest,
   register as registerRequest,
+  forgotPassword as forgotPasswordRequest,
+  changePassword as changePasswordRequest,
 } from "@/lib/auth-api";
 
 const TOKEN_STORAGE_KEY = "auth_token";
@@ -29,10 +32,12 @@ type AuthContextType = {
   isAdmin: boolean;
   isMaster: boolean;
   hasPermission: (permission: string) => boolean;
-  login: (credentials: { email: string; password: string }) => Promise<void>;
+  login: (credentials: { email: string; password: string }) => Promise<AuthResponse>;
   register: (payload: { name: string; email: string; password: string }) => Promise<void>;
   logout: () => void;
   refreshUser: () => Promise<void>;
+  forgotPassword: (email: string) => Promise<void>;
+  changePassword: (payload: { currentPassword: string; newPassword: string }) => Promise<AuthResponse>;
 };
 
 const defaultContext: AuthContextType = {
@@ -45,10 +50,22 @@ const defaultContext: AuthContextType = {
   isAdmin: false,
   isMaster: false,
   hasPermission: () => false,
-  login: async () => undefined,
-  register: async () => undefined,
+  login: async () => {
+    throw new Error("AuthProvider not initialised");
+  },
+  register: async () => {
+    throw new Error("AuthProvider not initialised");
+  },
   logout: () => undefined,
-  refreshUser: async () => undefined,
+  refreshUser: async () => {
+    throw new Error("AuthProvider not initialised");
+  },
+  forgotPassword: async () => {
+    throw new Error("AuthProvider not initialised");
+  },
+  changePassword: async () => {
+    throw new Error("AuthProvider not initialised");
+  },
 };
 
 const AuthContext = createContext<AuthContextType>(defaultContext);
@@ -149,6 +166,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (credentials: { email: string; password: string }) => {
       const result = await loginRequest(credentials);
       persistAuth(result.token, result.user);
+      return result;
     },
     [persistAuth]
   );
@@ -161,6 +179,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         password: payload.password,
       });
       persistAuth(result.token, result.user);
+    },
+    [persistAuth]
+  );
+
+  const forgotPassword = useCallback(
+    async (email: string) => {
+      await forgotPasswordRequest({ email });
+    },
+    []
+  );
+
+  const changePassword = useCallback(
+    async (payload: { currentPassword: string; newPassword: string }) => {
+      const result = await changePasswordRequest(payload);
+      persistAuth(result.token, result.user);
+      return result;
     },
     [persistAuth]
   );
@@ -198,11 +232,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       register,
       logout,
       refreshUser,
+      forgotPassword,
+      changePassword,
     }),
-    [user, token, permissions, loading, hasPermission, login, register, logout, refreshUser]
+    [
+      user,
+      token,
+      permissions,
+      loading,
+      hasPermission,
+      login,
+      register,
+      logout,
+      refreshUser,
+      forgotPassword,
+      changePassword,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export const useAuth = () => useContext(AuthContext);
+
+
+
+
+
+

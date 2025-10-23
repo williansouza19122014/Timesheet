@@ -21,6 +21,8 @@ import {
 import { ClientModel, ProjectModel } from "../models/Client";
 import { RoleModel } from "../models/Role";
 import { HttpException } from "../utils/httpException";
+import { emailService } from "./emailService";
+import { generateTemporaryPassword } from "../utils/password";
 
 const validateTenant = (tenantId: string): Types.ObjectId => {
   if (!tenantId || !Types.ObjectId.isValid(tenantId)) {
@@ -167,7 +169,7 @@ type BaseUserInput = {
 export interface CreateUserInput extends BaseUserInput {
   email: string;
   name: string;
-  password: string;
+  password?: string;
 }
 
 export type UpdateUserInput = BaseUserInput;
@@ -869,8 +871,8 @@ const formatUser = (user: UserDocumentWithRelations): UserResponse => {
     skills,
     managerId,
     manager: managerDetails,
-    createdAt: formatDateToBR(user.createdAt),
-    updatedAt: formatDateToBR(user.updatedAt),
+    createdAt: formatDateToBR(user.createdAt)!,
+    updatedAt: formatDateToBR(user.updatedAt)!,
   };
 };
 
@@ -964,7 +966,8 @@ export const userService = {
       throw new HttpException(409, "E-mail already registered");
     }
 
-    const passwordHash = await bcrypt.hash(input.password, 10);
+    const temporaryPassword = (input.password ?? "").trim() || generateTemporaryPassword();
+    const passwordHash = await bcrypt.hash(temporaryPassword, 10);
 
     const hireDate = parseDateInput(input.hireDate, "hireDate");
     const terminationDate = parseDateInput(input.terminationDate, "terminationDate");
@@ -1010,6 +1013,7 @@ export const userService = {
       name,
       role: input.role ?? UserRole.EMPLOYEE,
       status: input.status ?? UserStatus.ACTIVE,
+      mustChangePassword: true,
       ...(photo ? { photo } : {}),
       ...(hireDate ? { hireDate } : {}),
       ...(terminationDate ? { terminationDate } : {}),
@@ -1035,6 +1039,16 @@ export const userService = {
       ...(personalInfo ? { personalInfo } : {}),
       ...(bankInfo ? { bankInfo } : {}),
     });
+
+    try {
+      await emailService.sendNewUserCredentials({
+        to: email,
+        name,
+        tempPassword: temporaryPassword,
+      });
+    } catch (error) {
+      console.error("Failed to send new user credentials e-mail", error);
+    }
 
     return this.getUserById(tenantId, user.id);
   },

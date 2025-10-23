@@ -69,7 +69,7 @@ const parseHolidayDate = (value: string): Date => {
 };
 
 const serializeHoliday = (holiday: HolidayDoc): HolidayResponse => ({
-  id: holiday._id.toString(),
+  id: (holiday._id as Types.ObjectId).toString(),
   name: holiday.name,
   date: holiday.date.toISOString(),
   isRecurring: Boolean(holiday.isRecurring),
@@ -124,7 +124,7 @@ export const holidayService = {
     return serializeHoliday(holiday);
   },
 
-  async updateHoliday(tenantId: string, id: string, input: HolidayInput) {
+  async updateHoliday(tenantId: string, id: string, input: Partial<HolidayInput>) {
     const tenantObjectId = validateTenant(tenantId);
     if (!Types.ObjectId.isValid(id)) {
       throw new HttpException(400, "Invalid holiday id");
@@ -134,6 +134,8 @@ export const holidayService = {
     if (!holiday) {
       throw new HttpException(404, "Holiday not found");
     }
+
+    const holidayId = holiday._id as Types.ObjectId;
 
     if (input.name !== undefined) {
       const name = input.name.trim();
@@ -148,7 +150,7 @@ export const holidayService = {
       const duplicate = await HolidayModel.findOne({
         tenantId: tenantObjectId,
         date,
-        _id: { $ne: holiday._id },
+        _id: { $ne: holidayId },
       });
       if (duplicate) {
         throw new HttpException(409, "Holiday already exists for the selected date");

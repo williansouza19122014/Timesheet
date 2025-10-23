@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useEffect, useCallback, Fragment } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { formatDateDisplay } from "@/utils/date";
 import { useAccessControl } from "@/context/access-control-context";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -144,9 +145,9 @@ const EmployeeRegistration = () => {
               <TableHead className="whitespace-nowrap text-slate-600 dark:text-slate-300">Perfil de acesso</TableHead>
               <TableHead className="whitespace-nowrap text-slate-600 dark:text-slate-300">Cliente</TableHead>
               <TableHead className="whitespace-nowrap text-slate-600 dark:text-slate-300">Projetos</TableHead>
-              <TableHead className="whitespace-nowrap text-slate-600 dark:text-slate-300">Contrato/Hor·rio</TableHead>
-              <TableHead className="whitespace-nowrap text-slate-600 dark:text-slate-300">EndereÁo</TableHead>
-              <TableHead className="whitespace-nowrap text-right text-slate-600 dark:text-slate-300">AÁıes</TableHead>
+              <TableHead className="whitespace-nowrap text-slate-600 dark:text-slate-300">Contrato/Hor√°rio</TableHead>
+              <TableHead className="whitespace-nowrap text-slate-600 dark:text-slate-300">Endere√ßo</TableHead>
+              <TableHead className="whitespace-nowrap text-right text-slate-600 dark:text-slate-300">A√ß√µes</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -202,8 +203,10 @@ const EmployeeRegistration = () => {
                     <div className="space-y-1 text-sm text-slate-600 dark:text-slate-300">
                       <p>{employee.contract_type}</p>
                       <p>{employee.work_shift}</p>
-                      <p>Admiss?o: {employee.hire_date}</p>
-                      {employee.termination_date && <p>SaÌda: {employee.termination_date}</p>}
+                      <p>Admiss√£o: {formatDateDisplay(employee.hire_date, "-")}</p>
+                      {employee.termination_date && (
+                        <p>Sa√≠da: {formatDateDisplay(employee.termination_date)}</p>
+                      )}
                     </div>
                   </TableCell>
                   <TableCell className="align-top max-w-[220px] text-sm text-slate-600 dark:text-slate-300">

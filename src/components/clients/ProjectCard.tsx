@@ -1,8 +1,7 @@
 import { useState } from "react";
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { formatDateDisplay } from "@/utils/date";
 import { Project } from "@/types/clients";
 
 interface ProjectCardProps {
@@ -45,17 +44,9 @@ const ProjectCard = ({
           </Badge>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-500">
-          <span>
-            Início: {project.startDate
-              ? format(new Date(project.startDate), "dd/MM/yyyy", { locale: ptBR })
-              : "Não informado"}
-          </span>
+          <span>Início: {formatDateDisplay(project.startDate, "Não informado")}</span>
           <span className="h-1 w-1 rounded-full bg-slate-300" />
-          <span>
-            Fim: {project.endDate
-              ? format(new Date(project.endDate), "dd/MM/yyyy", { locale: ptBR })
-              : "Em aberto"}
-          </span>
+          <span>Fim: {formatDateDisplay(project.endDate, "Em aberto")}</span>
           {project.leader && (
             <>
               <span className="h-1 w-1 rounded-full bg-slate-300" />
@@ -114,7 +105,7 @@ const ProjectCard = ({
                         </div>
                       </div>
                       <div className="text-sm text-slate-500">
-                        <p>Início: {format(new Date(member.startDate), "dd/MM/yyyy", { locale: ptBR })}</p>
+                        <p>Início: {formatDateDisplay(member.startDate)}</p>
                       </div>
                     </div>
                   ))
@@ -155,10 +146,8 @@ const ProjectCard = ({
                         </div>
                       </div>
                       <div className="text-sm text-slate-500">
-                        <p>Início: {format(new Date(member.startDate), "dd/MM/yyyy", { locale: ptBR })}</p>
-                        {member.endDate && (
-                          <p>Fim: {format(new Date(member.endDate), "dd/MM/yyyy", { locale: ptBR })}</p>
-                        )}
+                        <p>Início: {formatDateDisplay(member.startDate)}</p>
+                        {member.endDate && <p>Fim: {formatDateDisplay(member.endDate)}</p>}
                       </div>
                     </div>
                   ))}

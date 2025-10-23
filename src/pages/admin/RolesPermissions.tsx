@@ -3,6 +3,7 @@ import { Shield, ShieldPlus, Loader2 } from "lucide-react";
 import Forbidden from "@/components/auth/Forbidden";
 import { usePermission } from "@/hooks/usePermission";
 import { useToast } from "@/hooks/use-toast";
+import { formatDateDisplay } from "@/utils/date";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -186,7 +187,7 @@ const RolesPermissions = () => {
                   <div>
                     <h3 className="text-lg font-semibold tracking-tight">{role.name}</h3>
                     <p className="text-xs text-muted-foreground">
-                      Atualizado em {new Date(role.updatedAt).toLocaleDateString("pt-BR")}
+                      Atualizado em {formatDateDisplay(role.updatedAt)}
                     </p>
                   </div>
                 </div>
@@ -211,3 +212,4 @@ const RolesPermissions = () => {
 };
 
 export default RolesPermissions;
+

@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { formatDateDisplay, formatDateInputValue } from "@/utils/date";
 import { Pencil } from "lucide-react";
 
 interface ProjectTeamMemberProps {
@@ -24,7 +25,7 @@ const ProjectTeamMember = ({
   onEdit
 }: ProjectTeamMemberProps) => {
   const [isEditing, setIsEditing] = useState(false);
-  const [newEndDate, setNewEndDate] = useState(endDate || "");
+  const [newEndDate, setNewEndDate] = useState(formatDateInputValue(endDate));
   const isActive = !endDate;
 
   const handleEdit = () => {
@@ -49,7 +50,7 @@ const ProjectTeamMember = ({
           </span>
           {isLeader && (
             <span className="text-xs bg-accent/10 text-accent px-2 py-0.5 rounded-full">
-              Líder
+              LÃ­der
             </span>
           )}
         </div>
@@ -68,8 +69,8 @@ const ProjectTeamMember = ({
 
       <div className="grid grid-cols-3 gap-2">
         <div>
-          <span className="text-sm text-muted-foreground">Início:</span>
-          <p className="text-sm">{new Date(startDate).toLocaleDateString()}</p>
+          <span className="text-sm text-muted-foreground">InÃ­cio:</span>
+          <p className="text-sm">{formatDateDisplay(startDate)}</p>
         </div>
         <div>
           <span className="text-sm text-muted-foreground">Fim:</span>
@@ -82,7 +83,7 @@ const ProjectTeamMember = ({
             />
           ) : (
             <p className="text-sm">
-              {endDate ? new Date(endDate).toLocaleDateString() : "---"}
+              {endDate ? formatDateDisplay(endDate) : "-"}
             </p>
           )}
         </div>
@@ -96,3 +97,5 @@ const ProjectTeamMember = ({
 };
 
 export default ProjectTeamMember;
+
+

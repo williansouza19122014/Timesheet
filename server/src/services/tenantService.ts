@@ -5,6 +5,7 @@ import { RoleModel } from "../models/Role";
 import { UserModel, UserRole, UserStatus, type UserDoc } from "../models/User";
 import { HttpException } from "../utils/httpException";
 import { generateToken } from "../utils/jwt";
+import { emailService } from "./emailService";
 
 type TenantRegisterInput = {
   companyName: string;
@@ -110,6 +111,13 @@ export const tenantService = {
         roleId: adminRole._id,
         status: UserStatus.ACTIVE,
         isMaster: true,
+        mustChangePassword: true,
+      });
+
+      await emailService.sendMasterWelcomeEmail({
+        to: masterEmail,
+        name: displayName,
+        plan: tenant.plan ?? "FREE",
       });
 
       const tokenPayload = {
@@ -142,3 +150,4 @@ export const tenantService = {
     }
   },
 };
+

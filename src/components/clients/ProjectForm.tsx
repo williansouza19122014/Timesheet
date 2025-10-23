@@ -28,7 +28,7 @@ const ProjectForm = ({ onSubmit, onCancel, editingProject }: ProjectFormProps) =
       toast({
         variant: "destructive",
         title: "Erro",
-        description: "Nome do projeto � obrigatório",
+        description: "Nome do projeto é obrigatÃ³rio",
       });
       return;
     }
@@ -68,11 +68,11 @@ const ProjectForm = ({ onSubmit, onCancel, editingProject }: ProjectFormProps) =
               onChange={(event) => setProject({ ...project, name: event.target.value })}
               required
               className={inputBaseClasses}
-              placeholder="Ex: Implantação ERP"
+              placeholder="Ex: ImplantaÃ§Ã£o ERP"
             />
           </div>
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-slate-600">Data de Início</label>
+            <label className="block text-sm font-medium text-slate-600">Data de InÃ­cio</label>
             <div className="relative">
               <input
                 type="date"
@@ -97,7 +97,7 @@ const ProjectForm = ({ onSubmit, onCancel, editingProject }: ProjectFormProps) =
           </div>
         </div>
         <div className="space-y-2">
-          <label className="block text-sm font-medium text-slate-600">Descrição</label>
+          <label className="block text-sm font-medium text-slate-600">DescriÃ§Ã£o</label>
           <textarea
             value={project.description ?? ""}
             onChange={(event) => setProject({ ...project, description: event.target.value })}

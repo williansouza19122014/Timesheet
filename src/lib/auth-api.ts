@@ -10,12 +10,13 @@ export interface AuthUser {
   tenantId?: string | null;
   permissions: string[];
   isMaster?: boolean;
+  mustChangePassword?: boolean;
   photo?: string | null;
   position?: string | null;
   department?: string | null;
 }
 
-interface AuthResponse {
+export interface AuthResponse {
   token: string;
   user: AuthUser;
 }
@@ -37,3 +38,19 @@ export async function register(payload: { name: string; email: string; password:
 export async function fetchProfile() {
   return apiFetch<{ user: AuthUser }>("/api/auth/me");
 }
+
+export async function forgotPassword(payload: { email: string }) {
+  return apiFetch<void>("/api/auth/forgot-password", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    skipJson: true,
+  });
+}
+
+export async function changePassword(payload: { currentPassword: string; newPassword: string }) {
+  return apiFetch<AuthResponse>("/api/auth/change-password", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+

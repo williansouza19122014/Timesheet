@@ -138,6 +138,7 @@ export interface UserDoc extends Document {
   skills: SkillInfo[];
   roleId?: Types.ObjectId;
   isMaster: boolean;
+  mustChangePassword: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -315,6 +316,7 @@ const userSchema = new Schema<UserDoc>(
     skills: { type: [skillSchema], default: [] },
     roleId: { type: Schema.Types.ObjectId, ref: "Role" },
     isMaster: { type: Boolean, default: false },
+    mustChangePassword: { type: Boolean, default: false },
   },
   { timestamps: true }
 );
@@ -387,5 +389,6 @@ userSchema.index({ tenantId: 1, email: 1 }, { unique: true });
 userSchema.index({ tenantId: 1, roleId: 1 });
 
 export const UserModel = model<UserDoc>("User", userSchema);
+
 
 

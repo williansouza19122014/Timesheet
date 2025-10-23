@@ -59,7 +59,7 @@ const ClientForm = ({
         <h2 className="text-2xl font-semibold text-slate-900">
           {mode === "edit" ? "Editar Cliente" : "Novo Cliente"}
         </h2>
-        <p className="text-sm text-slate-500">Campos marcados com * s„o obrigatÛrios.</p>
+        <p className="text-sm text-slate-500">Campos marcados com * s√£o obrigat√≥rios.</p>
       </div>
       <form onSubmit={handleSubmit} className="mt-6 space-y-6">
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
@@ -85,7 +85,7 @@ const ClientForm = ({
             />
           </div>
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-slate-600">Data de InÌcio *</label>
+            <label className="block text-sm font-medium text-slate-600">Data de In√≠cio *</label>
             <div className="relative">
               <input
                 type="date"

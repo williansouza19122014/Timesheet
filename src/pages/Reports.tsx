@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { formatDateDisplay } from "@/utils/date";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   fetchTimeSummary,
@@ -325,7 +326,7 @@ const Reports = () => {
               Salvar configuracao padrao
             </Button>
             <div className="rounded-2xl border border-slate-200/80 bg-white/80 px-4 py-2 text-xs font-medium text-slate-500 shadow-sm dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300">
-              Ultima geracao: {new Date().toLocaleDateString()}
+              Ultima geracao: {formatDateDisplay(new Date())}
             </div>
           </div>
         </div>
@@ -638,3 +639,4 @@ const Reports = () => {
 };
 
 export default Reports;
+

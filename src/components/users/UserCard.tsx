@@ -1,5 +1,6 @@
 import { SystemUser } from "@/types/users";
 import { Card, CardContent } from "@/components/ui/card";
+import { formatDateDisplay } from "@/utils/date";
 import { Button } from "@/components/ui/button";
 import { Mail, Phone, Building2, Calendar, Shield } from "lucide-react";
 import { useAccessControl } from "@/context/access-control-context";
@@ -11,7 +12,7 @@ interface UserCardProps {
 
 const UserCard = ({ user, onEdit }: UserCardProps) => {
   const { getRoleLabel } = useAccessControl();
-  const formatDate = (date: string) => new Date(date).toLocaleDateString("pt-BR");
+  const formatDate = (date: string) => formatDateDisplay(date);
   const roleLabel = getRoleLabel(user.accessRole);
 
   return (
@@ -43,7 +44,7 @@ const UserCard = ({ user, onEdit }: UserCardProps) => {
               )}
               <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4" />
-                <span>Admissao: {formatDate(user.hire_date)}</span>
+                <span>Admissão: {formatDate(user.hire_date)}</span>
               </div>
             </div>
           </div>
@@ -59,3 +60,4 @@ const UserCard = ({ user, onEdit }: UserCardProps) => {
 };
 
 export default UserCard;
+

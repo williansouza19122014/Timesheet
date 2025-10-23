@@ -1,6 +1,7 @@
 
 import { useMemo, useState } from "react";
 import type { ProjectAllocationFormData } from "@/hooks/useTimeEntries";
+import { formatDateDisplay } from "@/utils/date";
 
 interface Client {
   id: string;
@@ -152,7 +153,7 @@ const ProjectAllocation = ({
       {allocations.length > 0 ? (
         <div className="space-y-3 rounded-xl border border-slate-200/80 bg-slate-50/40 p-4 dark:border-slate-800 dark:bg-slate-900/40">
           <h4 className="text-sm font-semibold text-slate-600 dark:text-slate-300">
-            Projetos apontados em {date.toLocaleDateString()}
+            Projetos apontados em {formatDateDisplay(date)}
           </h4>
           <ul className="space-y-2">
             {allocations.map((allocation) => (
@@ -178,3 +179,4 @@ const ProjectAllocation = ({
 };
 
 export default ProjectAllocation;
+

@@ -1,5 +1,6 @@
 import { AlertCircle, CalendarClock, MessageSquare, Tag } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { formatDateDisplay } from "@/utils/date";
 import type { KanbanCard as IKanbanCard } from "@/types/kanban";
 
 interface KanbanCardProps {
@@ -48,7 +49,7 @@ export const KanbanCard = ({
         {card.timeCorrection?.date && (
           <p className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
             <CalendarClock className="h-4 w-4" />
-            {new Date(card.timeCorrection.date).toLocaleDateString()}
+            {formatDateDisplay(card.timeCorrection.date)}
           </p>
         )}
         {card.timeCorrection?.justification && (
@@ -82,3 +83,4 @@ export const KanbanCard = ({
     </div>
   );
 };
+

@@ -1,5 +1,6 @@
 
 import { Button } from "@/components/ui/button";
+import { formatDateDisplay } from "@/utils/date";
 import { RotateCw } from "lucide-react";
 
 interface ProjectTime {
@@ -39,7 +40,7 @@ export const KanbanHoursCard = ({ hoursData, isFlipped, onFlip }: KanbanHoursCar
         <div className="bg-gray-50 p-3 rounded-lg border absolute w-full backface-hidden">
           <div className="flex justify-between items-center mb-2">
             <h3 className="font-medium text-sm">
-              Comparativo de Horas - {hoursData.date.toLocaleDateString()}
+              Comparativo de Horas - {formatDateDisplay(hoursData.date)}
             </h3>
             <Button
               variant="ghost"
@@ -107,3 +108,4 @@ export const KanbanHoursCard = ({ hoursData, isFlipped, onFlip }: KanbanHoursCar
     </div>
   );
 };
+

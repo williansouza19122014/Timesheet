@@ -5,6 +5,8 @@ import { RoleModel } from "../models/Role";
 import { HttpException } from "../utils/httpException";
 import { generateToken, verifyToken } from "../utils/jwt";
 import { tenantService } from "./tenantService";
+import { emailService } from "./emailService";
+import { generateTemporaryPassword } from "../utils/password";
 
 type RegisterPayload = {
   name: string;
@@ -47,6 +49,7 @@ function mapUser(user: UserDoc, roleName: string, permissions: string[]) {
     position: user.position ?? undefined,
     department: user.department ?? undefined,
     isMaster: Boolean(user.isMaster),
+    mustChangePassword: Boolean(user.mustChangePassword),
   };
 }
 
@@ -109,10 +112,68 @@ export const authService = {
 
     const { roleName, permissions } = await resolveUserRole(user);
 
-    const normalizedPermissions = [...permissions];
-
     return {
-      user: mapUser(user, roleName, normalizedPermissions),
+      user: mapUser(user, roleName, [...permissions]),
     };
+  },
+
+  async forgotPassword(email: string) {
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) {
+      throw new HttpException(400, "E-mail is required");
+    }
+
+    const user = await UserModel.findOne({ email: normalizedEmail });
+    if (!user) {
+      throw new HttpException(404, "User not found");
+    }
+
+    const temporaryPassword = generateTemporaryPassword();
+    user.passwordHash = await bcrypt.hash(temporaryPassword, 10);
+    user.mustChangePassword = true;
+    await user.save();
+
+    await emailService.sendPasswordReset({
+      to: normalizedEmail,
+      tempPassword: temporaryPassword,
+    });
+  },
+
+  async changePassword({
+    userId,
+    currentPassword,
+    newPassword,
+  }: {
+    userId: string;
+    currentPassword: string;
+    newPassword: string;
+  }) {
+    if (!newPassword || newPassword.length < 6) {
+      throw new HttpException(400, "New password must have at least 6 characters");
+    }
+
+    const user = await UserModel.findById(userId);
+    if (!user) {
+      throw new HttpException(404, "User not found");
+    }
+
+    const matches = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!matches) {
+      throw new HttpException(400, "Current password is incorrect");
+    }
+
+    user.passwordHash = await bcrypt.hash(newPassword, 10);
+    user.mustChangePassword = false;
+    await user.save();
+
+    const { roleName, permissions } = await resolveUserRole(user);
+    const token = generateToken({
+      userId: user.id,
+      tenantId: user.tenantId?.toString() ?? "",
+      role: roleName,
+      permissions: [...permissions],
+    });
+
+    return buildAuthResponse(user, token, roleName, [...permissions]);
   },
 };
